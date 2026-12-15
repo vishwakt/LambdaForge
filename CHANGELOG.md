@@ -85,6 +85,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Lambda's retries are spent. Local runs still fall back to `config.json`
   when SSM is out of reach. A failed warm refresh still keeps the last good
   values, now with a warning ([#108]).
+- **Deploys pass SAM CLI 1.175's new bucket check** — `setup-sam` installs
+  the latest SAM CLI, and 1.175.0 checks the `aws-sam-cli-managed-default`
+  stack before `--resolve-s3` uses its bucket. That needs
+  `cloudformation:DescribeStackResource`, which the deploy policy lacked, so
+  the build failed with AccessDenied before pushing anything. The policy
+  template now allows it; re-apply it to the GitHub deploy role and the
+  deployer user ([#121]).
 
 ---
 
@@ -414,6 +421,7 @@ Upgrading a fork from 0.1? DynamoDB is now the only trade store, so read
 [#103]: https://github.com/vishwakt/LambdaForge/pull/103
 [#107]: https://github.com/vishwakt/LambdaForge/pull/107
 [#108]: https://github.com/vishwakt/LambdaForge/pull/108
+[#121]: https://github.com/vishwakt/LambdaForge/pull/121
 [#58]: https://github.com/vishwakt/LambdaForge/pull/58
 
 ---
