@@ -23,6 +23,7 @@
         "cloudformation:DescribeStacks",
         "cloudformation:DescribeStackEvents",
         "cloudformation:DescribeStackResources",
+        "cloudformation:DescribeStackResource",
         "cloudformation:GetTemplate",
         "cloudformation:GetTemplateSummary",
         "cloudformation:ListStackResources",
