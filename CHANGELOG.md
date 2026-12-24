@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Optional crowd mood rule** — set `min_mood` (0 to 100) and a buy is
+  refused when the latest [AssetFeed Sentiment Index](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=LambdaForge)
+  value for the symbol is below it. Off by default, buys only, and the buy
+  goes through when there is no value to read.
 - **Strategy packs** — a strategy can live outside this repo, in a package
   of your own, and still run like a built-in: in Telegram's list, the
   scheduler and the backtester. The Dockerfile installs every pack in the

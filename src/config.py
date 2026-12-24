@@ -19,6 +19,7 @@ class RiskConfig:
     trailing_stop_pct: float = 0.05  # 5% trailing stop (percentage mode)
     max_concentration_pct: float = 0.15  # Max 15% of portfolio in one symbol
     allow_pyramiding: bool = False  # Buy more of a symbol already held
+    min_mood: float = 0.0  # Skip buys below this sentiment (0-100); 0 is off
 
 
 @dataclass

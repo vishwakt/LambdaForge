@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
+from src import mood
 from src.config import RiskConfig
 from src.dynamo_store import DynamoTradeLog
 from src.market_hours import trading_day_start_utc
@@ -117,6 +118,16 @@ class RiskManager:
         # Check 5: Stop-loss required on BUY
         if signal.action == Action.BUY and signal.stop_loss is None:
             reasons.append("No stop-loss provided with BUY signal")
+
+        # Check 5b: Crowd mood, off unless min_mood is set. Last, so only a
+        # buy that passed every other check costs a request.
+        if not reasons and signal.action == Action.BUY and self.config.min_mood > 0:
+            reading = mood.crowd_mood(signal.symbol)
+            if reading is not None and reading.value < self.config.min_mood:
+                reasons.append(
+                    f"Crowd mood {reading.value:g}/100 on {reading.day} is below "
+                    f"the minimum {self.config.min_mood:g} (AssetFeed Sentiment Index)"
+                )
 
         # Check 6: Position sizing
         qty = 0
