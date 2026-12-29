@@ -41,6 +41,9 @@ _PARAM_MAP = {
     "max_daily_loss": ("risk", "daily_loss_limit_pct", float),
     "min_confidence": ("risk", "min_confidence", float),
     "allow_pyramiding": ("risk", "allow_pyramiding", _flag),
+    # Optional crowd mood rule (src/mood.py)
+    "min_mood": ("risk", "min_mood", float),
+    "assetfeed_api_key": ("env", "ASSETFEED_API_KEY", str),
     # Only the local runner (run_scheduler) reads this. In Lambda, MonitorStops
     # runs on an EventBridge rule whose rate is the MonitorIntervalMinutes
     # stack parameter, set at deploy time, so this has no effect there.

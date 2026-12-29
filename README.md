@@ -299,9 +299,25 @@ aws ssm put-parameter --name "/stock-bot-2/trailing_stop_pct" --value "0.03" --t
 | `monitor_interval` | `1` | MonitorStops interval in minutes for the local runner (`python -m src.main run-daily`) only. Deployed bots use the `MonitorIntervalMinutes` stack parameter, which takes a deploy to change |
 | `notify_frequency` | `hourly` | `realtime`, `hourly`, or `daily` |
 | `strategies` | `config.json` list | Comma-separated strategies to run; also set from Telegram |
+| `min_mood` | `0` (off) | Skip buys when the stock's [crowd mood](#crowd-mood-check-optional) is below this value, from 0 to 100 |
 | `kill-switch` | `alive` | Set to `kill` to halt all trading immediately |
 
 The `store` parameter from 0.1's DynamoDB migration is ignored and can be deleted.
+
+### Crowd mood check (optional)
+
+One more risk rule, off by default: before a buy goes through, the bot reads the stock's or ETF's [AssetFeed Sentiment Index](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=LambdaForge), from 0 (very bearish) to 100 (very bullish), and refuses the buy when the newest value is below `min_mood`. It affects buys only, never exits or stops, and the refusal is logged and reported like any other. This is an example and not a trading signal.
+
+```bash
+aws ssm put-parameter --name "/stock-bot-2/assetfeed_api_key" --value "$ASSETFEED_API_KEY" --type SecureString
+aws ssm put-parameter --name "/stock-bot-2/min_mood" --value "40" --type String --overwrite
+```
+
+`40` is only a placeholder, not a recommendation. A warm Lambda reads a new key on its next cold start. For local runs, set `ASSETFEED_API_KEY` in your environment and `"min_mood"` under `risk` in `config.json`.
+
+- The index is one value per UTC day, and the newest one can be a couple of days old. The bot asks for the last 7 days and uses the latest day that has a value.
+- A day with too few posts to tell comes back as `null`. It is skipped, never counted as 0.
+- With no key, no value or a failed request, the buy goes through and the reason is logged. After a failed request the bot waits 15 minutes before asking again.
 
 ---
 
